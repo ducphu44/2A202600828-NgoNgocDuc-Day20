@@ -1,7 +1,6 @@
 """Writer agent skeleton."""
 
 from multi_agent_research_lab.agents.base import BaseAgent
-from multi_agent_research_lab.core.errors import StudentTodoError
 from multi_agent_research_lab.core.state import ResearchState
 
 
@@ -11,9 +10,11 @@ class WriterAgent(BaseAgent):
     name = "writer"
 
     def run(self, state: ResearchState) -> ResearchState:
-        """Populate `state.final_answer`.
-
-        TODO(student): Synthesize a clear response with citations or source references.
-        """
-
-        raise StudentTodoError("TODO(student): implement WriterAgent.run")
+        from multi_agent_research_lab.services.llm_client import LLMClient
+        
+        llm = LLMClient()
+        prompt = f"Write a comprehensive response for the query '{state.request.query}'.\nResearch:\n{state.research_notes}\nAnalysis:\n{state.analysis_notes}"
+        response = llm.complete(system_prompt="You are a professional writer.", user_prompt=prompt)
+        
+        state.final_answer = response.content
+        return state
